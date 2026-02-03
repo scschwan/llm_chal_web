@@ -76,7 +76,10 @@ public class DashboardController {
                     long nc = imageRepository.countByProductAndTypeAndUsed(p, "normal", true);
                     long dc = imageRepository.countByProductAndTypeAndUsed(p, "defect", true);
                     long sc = searchHistoryRepository.countByProductCode(p.getName());
-                    return new ProductDto(p.getId(), p.getName(), nc, dc, sc);
+                    long totalResponses = responseHistoryRepository.countByProductCode(p.getName());
+                    long detectedCount = responseHistoryRepository.countByProductCodeAndAnomalyScoreGreaterThanEqual(p.getName(), 0.5);
+                    String rate = totalResponses > 0 ? String.format("%.1f%%", (double) detectedCount / totalResponses * 100.0) : "-";
+                    return new ProductDto(p.getId(), p.getName(), nc, dc, sc, rate);
                 }).toList();
         model.addAttribute("products", productDtoList);
 
@@ -102,12 +105,14 @@ public class DashboardController {
         private long normalImageCount;
         private long defectImageCount;
         private long searchCount;
-        public ProductDto(Integer id, String name, long normalImageCount, long defectImageCount, long searchCount) {
+        private String detectionRate;
+        public ProductDto(Integer id, String name, long normalImageCount, long defectImageCount, long searchCount, String detectionRate) {
             this.id = id;
             this.name = name;
             this.normalImageCount = normalImageCount;
             this.defectImageCount = defectImageCount;
             this.searchCount = searchCount;
+            this.detectionRate = detectionRate;
         }
 
     }

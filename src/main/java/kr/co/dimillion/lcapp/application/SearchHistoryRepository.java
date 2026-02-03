@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 public interface SearchHistoryRepository extends JpaRepository<SearchHistory, Integer> {
     long countBySearchedAtGreaterThanEqual(LocalDateTime searchedAt);
     long countByProductCode(String productCode);
+    long countByProductCodeAndSearchedAtGreaterThanEqual(String productCode, LocalDateTime from);
 
     Page<SearchHistory> findByOrderByIdDesc(Pageable pageable);
 }

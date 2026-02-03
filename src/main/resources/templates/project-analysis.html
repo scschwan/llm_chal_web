@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      class="bg-[#f5f7fa]">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>제품 분석</title>
+    <link th:href="@{/output.css}" rel="stylesheet">
+</head>
+<body class="font-pretendard">
+<header class="bg-[linear-gradient(135deg,_#667eea_0%,_#764ba2_100%)] w-full text-white
+               px-[30px] py-[20px] shadow-[0_2px_4px_rgba(0,0,0,0.1)] flex justify-between items-center">
+    <div>
+        <h1 class="text-[24px] mb-[5px] font-bold">📈 제품 분석</h1>
+        <p class="text-[14px] opacity-90">제품별 불량 검출 성능 분석</p>
+    </div>
+    <nav class="flex items-center gap-[15px]">
+        <a class="bg-white/20 border border-white/30 text-white px-[16px] py-[8px] rounded-[4px] cursor-pointer
+                    text-[14px] transition-all duration-300"
+           th:href="@{/admin/dashboard}">
+            📊 대시보드
+        </a>
+        <a class="bg-white/20 border border-white/30 text-white px-[16px] py-[8px] rounded-[4px] cursor-pointer
+                    text-[14px] transition-all duration-300"
+           th:href="@{/admin}">
+            ⚙️ 관리자
+        </a>
+        <form th:action="@{/logout}" method="post" style="display: inline;">
+            <button type="submit"
+                    class="bg-white/20 border border-white/30 text-white px-[16px] py-[8px] rounded-[4px] cursor-pointer
+                    text-[14px] transition-all duration-300">
+                로그아웃
+            </button>
+        </form>
+    </nav>
+</header>
+
+<div class="max-w-[1400px] mx-auto my-[30px] px-[20px]">
+    <!-- Product Selector -->
+    <div class="bg-white p-[25px] rounded-[10px] shadow-[0_2px_8px_rgba(0,0,0,0.1)] mb-[30px]">
+        <div class="text-[18px] font-semibold text-[#333] mb-[15px]">제품 선택</div>
+        <form method="get" th:action="@{/admin/project-analysis}" class="flex items-center gap-[15px]">
+            <select name="productId"
+                    class="border border-gray-300 rounded-[6px] px-[12px] py-[8px] text-[14px] min-w-[250px]">
+                <option value="">-- 제품을 선택하세요 --</option>
+                <option th:each="product : ${products}"
+                        th:value="${product.id}"
+                        th:text="${product.name}"
+                        th:selected="${product.id == selectedProductId}">
+                </option>
+            </select>
+            <button type="submit"
+                    class="bg-[#667eea] text-white px-[20px] py-[8px] rounded-[6px] text-[14px] font-medium
+                           hover:bg-[#5a6fd6] transition-colors duration-200">
+                분석 조회
+            </button>
+        </form>
+    </div>
+
+    <th:block th:if="${selectedProduct != null}">
+        <!-- Overview Stats Cards -->
+        <h2 class="text-[20px] font-semibold text-[#333] mt-[30px] mb-[15px] pb-[10px] border-b-[2px] border-[#667eea]">
+            📦 <span th:text="${selectedProduct.name}">제품명</span> - 기본 현황
+        </h2>
+        <div class="grid gap-[20px] mb-[30px]"
+             style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+            <div class="bg-white p-5 rounded-lg shadow-lg flex items-center gap-4 transition-transform duration-300
+                        hover:-translate-y-[3px] hover:shadow-[0_4px_12px_rgba(0,0,0,0.15)]">
+                <div class="flex items-center justify-center rounded-[10px] w-[55px] h-[55px] text-[36px] bg-[#e8f5e9]">
+                    ✅
+                </div>
+                <div class="flex-1">
+                    <div class="text-[13px] text-[#666] mb-[3px]">정상 이미지</div>
+                    <div class="text-[26px] font-semibold text-[#333]" th:text="${normalImageCount}">0</div>
+                </div>
+            </div>
+            <div class="bg-white p-5 rounded-lg shadow-lg flex items-center gap-4 transition-transform duration-300
+                        hover:-translate-y-[3px] hover:shadow-[0_4px_12px_rgba(0,0,0,0.15)]">
+                <div class="flex items-center justify-center rounded-[10px] w-[55px] h-[55px] text-[36px] bg-[#fff3e0]">
+                    ⚠️
+                </div>
+                <div class="flex-1">
+                    <div class="text-[13px] text-[#666] mb-[3px]">불량 이미지</div>
+                    <div class="text-[26px] font-semibold text-[#333]" th:text="${defectImageCount}">0</div>
+                </div>
+            </div>
+            <div class="bg-white p-5 rounded-lg shadow-lg flex items-center gap-4 transition-transform duration-300
+                        hover:-translate-y-[3px] hover:shadow-[0_4px_12px_rgba(0,0,0,0.15)]">
+                <div class="flex items-center justify-center rounded-[10px] w-[55px] h-[55px] text-[36px] bg-[#e3f2fd]">
+                    🔍
+                </div>
+                <div class="flex-1">
+                    <div class="text-[13px] text-[#666] mb-[3px]">총 검사 횟수</div>
+                    <div class="text-[26px] font-semibold text-[#333]" th:text="${totalSearchCount}">0</div>
+                    <div class="text-[#4caf50] text-[11px] mt-[3px]" th:text="'+' + ${weeklySearchCount} + ' (이번 주)'">+0 (이번 주)</div>
+                </div>
+            </div>
+            <div class="bg-white p-5 rounded-lg shadow-lg flex items-center gap-4 transition-transform duration-300
+                        hover:-translate-y-[3px] hover:shadow-[0_4px_12px_rgba(0,0,0,0.15)]">
+                <div class="flex items-center justify-center rounded-[10px] w-[55px] h-[55px] text-[36px] bg-[#fce4ec]">
+                    ⭐
+                </div>
+                <div class="flex-1">
+                    <div class="text-[13px] text-[#666] mb-[3px]">평균 피드백 점수</div>
+                    <div class="text-[26px] font-semibold text-[#333]" th:text="${avgFeedbackRating}">-</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detection Performance -->
+        <h2 class="text-[20px] font-semibold text-[#333] mt-[30px] mb-[15px] pb-[10px] border-b-[2px] border-[#667eea]">
+            🎯 불량 검출 성능
+        </h2>
+        <div class="grid grid-cols-2 gap-[20px] mb-[30px]">
+            <!-- Overall Performance -->
+            <div class="bg-white p-[25px] rounded-[10px] shadow-[0_2px_8px_rgba(0,0,0,0.1)]">
+                <div class="text-[16px] font-semibold text-[#333] mb-[15px]">전체 기간</div>
+                <div class="grid grid-cols-2 gap-[15px]">
+                    <div class="bg-[#f5f7fa] rounded-[8px] p-[15px]">
+                        <div class="text-[12px] text-[#888] mb-[5px]">총 검출 건수</div>
+                        <div class="text-[20px] font-bold text-[#333]">
+                            <span th:text="${detectedCount}">0</span>
+                            <span class="text-[13px] font-normal text-[#888]"> / <span th:text="${totalResponses}">0</span></span>
+                        </div>
+                    </div>
+                    <div class="bg-[#f5f7fa] rounded-[8px] p-[15px]">
+                        <div class="text-[12px] text-[#888] mb-[5px]">불량 검출율</div>
+                        <div class="text-[20px] font-bold" th:classappend="${detectionRate != '0.0' ? 'text-[#e53935]' : 'text-[#333]'}">
+                            <span th:text="${detectionRate}">0.0</span>%
+                        </div>
+                    </div>
+                    <div class="bg-[#f5f7fa] rounded-[8px] p-[15px]">
+                        <div class="text-[12px] text-[#888] mb-[5px]">평균 이상 수치</div>
+                        <div class="text-[20px] font-bold text-[#333]" th:text="${avgAnomaly}">-</div>
+                    </div>
+                    <div class="bg-[#f5f7fa] rounded-[8px] p-[15px]">
+                        <div class="text-[12px] text-[#888] mb-[5px]">평균 유사도 수치</div>
+                        <div class="text-[20px] font-bold text-[#333]" th:text="${avgSimilarity}">-</div>
+                    </div>
+                    <div class="bg-[#f5f7fa] rounded-[8px] p-[15px] col-span-2">
+                        <div class="text-[12px] text-[#888] mb-[5px]">평균 처리 시간</div>
+                        <div class="text-[20px] font-bold text-[#333]">
+                            <span th:text="${avgProcessingTime}">-</span>
+                            <span class="text-[13px] font-normal text-[#888]" th:if="${avgProcessingTime != '-'}">초</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Weekly Performance -->
+            <div class="bg-white p-[25px] rounded-[10px] shadow-[0_2px_8px_rgba(0,0,0,0.1)]">
+                <div class="text-[16px] font-semibold text-[#333] mb-[15px]">이번 주</div>
+                <div class="grid grid-cols-2 gap-[15px]">
+                    <div class="bg-[#f5f7fa] rounded-[8px] p-[15px]">
+                        <div class="text-[12px] text-[#888] mb-[5px]">금주 검출 건수</div>
+                        <div class="text-[20px] font-bold text-[#333]">
+                            <span th:text="${weeklyDetected}">0</span>
+                            <span class="text-[13px] font-normal text-[#888]"> / <span th:text="${weeklyResponses}">0</span></span>
+                        </div>
+                    </div>
+                    <div class="bg-[#f5f7fa] rounded-[8px] p-[15px]">
+                        <div class="text-[12px] text-[#888] mb-[5px]">금주 검출율</div>
+                        <div class="text-[20px] font-bold" th:classappend="${weeklyDetectionRate != '0.0' ? 'text-[#e53935]' : 'text-[#333]'}">
+                            <span th:text="${weeklyDetectionRate}">0.0</span>%
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Defect Type Breakdown -->
+        <h2 class="text-[20px] font-semibold text-[#333] mt-[30px] mb-[15px] pb-[10px] border-b-[2px] border-[#667eea]">
+            🔬 불량 유형별 분석
+        </h2>
+        <div class="bg-white p-[25px] rounded-[10px] shadow-[0_2px_8px_rgba(0,0,0,0.1)] mb-[30px]">
+            <table class="w-full border-collapse border-spacing-[2px] border-gray-400">
+                <thead class="bg-[#f5f7fa]">
+                <tr>
+                    <th class="p-3 text-left font-semibold text-[#333] text-[14px] border-b-2 border-b-[#e0e0e0]">불량 유형</th>
+                    <th class="p-3 text-left font-semibold text-[#333] text-[14px] border-b-2 border-b-[#e0e0e0]">코드</th>
+                    <th class="p-3 text-left font-semibold text-[#333] text-[14px] border-b-2 border-b-[#e0e0e0]">총 검사 건수</th>
+                    <th class="p-3 text-left font-semibold text-[#333] text-[14px] border-b-2 border-b-[#e0e0e0]">검출 건수</th>
+                    <th class="p-3 text-left font-semibold text-[#333] text-[14px] border-b-2 border-b-[#e0e0e0]">검출율</th>
+                    <th class="p-3 text-left font-semibold text-[#333] text-[14px] border-b-2 border-b-[#e0e0e0]">평균 이상 수치</th>
+                    <th class="p-3 text-left font-semibold text-[#333] text-[14px] border-b-2 border-b-[#e0e0e0]">평균 유사도</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="analysis : ${defectAnalysisList}">
+                    <td class="p-3 border-b border-[#f0f0f0] text-[#666] text-[14px]" th:text="${analysis.defectTypeName}">-</td>
+                    <td class="p-3 border-b border-[#f0f0f0] text-[#666] text-[14px]" th:text="${analysis.defectTypeCode}">-</td>
+                    <td class="p-3 border-b border-[#f0f0f0] text-[#666] text-[14px]" th:text="${analysis.totalResponses}">0</td>
+                    <td class="p-3 border-b border-[#f0f0f0] text-[#666] text-[14px]" th:text="${analysis.detectedCount}">0</td>
+                    <td class="p-3 border-b border-[#f0f0f0] text-[14px] font-medium"
+                        th:classappend="${analysis.detectionRate != '-' ? 'text-[#e53935]' : 'text-[#666]'}"
+                        th:text="${analysis.detectionRate != '-' ? analysis.detectionRate + '%' : '-'}">-</td>
+                    <td class="p-3 border-b border-[#f0f0f0] text-[#666] text-[14px]" th:text="${analysis.avgAnomaly}">-</td>
+                    <td class="p-3 border-b border-[#f0f0f0] text-[#666] text-[14px]" th:text="${analysis.avgSimilarity}">-</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(defectAnalysisList)}">
+                    <td colspan="7" class="p-5 text-center text-[#999] text-[14px]">등록된 불량 유형이 없습니다.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Recent Response History -->
+        <h2 class="text-[20px] font-semibold text-[#333] mt-[30px] mb-[15px] pb-[10px] border-b-[2px] border-[#667eea]">
+            📄 최근 검출 이력
+        </h2>
+        <div class="bg-white p-[25px] rounded-[10px] shadow-[0_2px_8px_rgba(0,0,0,0.1)] mb-[30px]">
+            <div class="overflow-x-auto">
+                <table class="w-full border-collapse border-spacing-[2px] border-gray-400 min-w-max">
+                    <thead class="bg-[#f5f7fa]">
+                    <tr>
+                        <th class="p-3 text-left font-semibold text-[#333] text-[14px] border-b-2 border-b-[#e0e0e0]">검출 일자</th>
+                        <th class="p-3 text-left font-semibold text-[#333] text-[14px] border-b-2 border-b-[#e0e0e0]">불량명</th>
+                        <th class="p-3 text-left font-semibold text-[#333] text-[14px] border-b-2 border-b-[#e0e0e0]">유사도 수치</th>
+                        <th class="p-3 text-left font-semibold text-[#333] text-[14px] border-b-2 border-b-[#e0e0e0]">이상 수치</th>
+                        <th class="p-3 text-left font-semibold text-[#333] text-[14px] border-b-2 border-b-[#e0e0e0]">모델</th>
+                        <th class="p-3 text-left font-semibold text-[#333] text-[14px] border-b-2 border-b-[#e0e0e0]">처리 시간</th>
+                        <th class="p-3 text-left font-semibold text-[#333] text-[14px] border-b-2 border-b-[#e0e0e0]">피드백 점수</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="response : ${responses}">
+                        <td class="p-3 border-b border-[#f0f0f0] text-[#666] text-[14px]"
+                            th:text="${response.executedAt != null ? #temporals.format(response.executedAt, 'yyyy-MM-dd HH:mm:ss') : '-'}">-</td>
+                        <td class="p-3 border-b border-[#f0f0f0] text-[#666] text-[14px]"
+                            th:text="${response.defectName} ?: '-'">-</td>
+                        <td class="p-3 border-b border-[#f0f0f0] text-[#666] text-[14px]"
+                            th:text="${response.similarityScore} ?: '-'">-</td>
+                        <td class="p-3 border-b border-[#f0f0f0] text-[14px] font-medium"
+                            th:classappend="${response.anomalyScore != null and response.anomalyScore >= 0.5 ? 'text-[#e53935]' : 'text-[#666]'}"
+                            th:text="${response.anomalyScore} ?: '-'">-</td>
+                        <td class="p-3 border-b border-[#f0f0f0] text-[#666] text-[14px]"
+                            th:text="${response.modelType} ?: '-'">-</td>
+                        <td class="p-3 border-b border-[#f0f0f0] text-[#666] text-[14px]"
+                            th:text="${response.processingTime} ?: '-'">-</td>
+                        <td class="p-3 border-b border-[#f0f0f0] text-[#666] text-[14px]"
+                            th:text="${response.feedbackRating} ?: '-'">-</td>
+                    </tr>
+                    <tr th:if="${responses == null or #lists.isEmpty(responses)}">
+                        <td colspan="7" class="p-5 text-center text-[#999] text-[14px]">검출 이력이 없습니다.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div th:if="${responsePage != null}" th:replace="~{_fragments/pagination :: controls(page=${responsePage},pageParam=${'pageNumber'})}"></div>
+        </div>
+    </th:block>
+
+    <!-- No product selected message -->
+    <th:block th:if="${selectedProduct == null}">
+        <div class="bg-white p-[60px] rounded-[10px] shadow-[0_2px_8px_rgba(0,0,0,0.1)] text-center">
+            <div class="text-[48px] mb-[15px]">📊</div>
+            <div class="text-[18px] font-semibold text-[#333] mb-[10px]">제품을 선택해주세요</div>
+            <div class="text-[14px] text-[#888]">상단에서 분석할 제품을 선택하면 상세 분석 결과를 확인할 수 있습니다.</div>
+        </div>
+    </th:block>
+</div>
+</body>
+</html>

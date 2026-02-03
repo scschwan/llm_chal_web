@@ -19,14 +19,19 @@
     </div>
     <nav class="flex items-center gap-[15px]">
         <a class="bg-white/20 border border-white/30 text-white px-[16px] py-[8px] rounded-[4px] cursor-pointer
-                    text [14px] transition-all duration-300 text-[14px]"
+                    text-[14px] transition-all duration-300"
            th:href="@{/admin/dashboard}">
             📊 대시보드
+        </a>
+        <a class="bg-white/20 border border-white/30 text-white px-[16px] py-[8px] rounded-[4px] cursor-pointer
+                    text-[14px] transition-all duration-300"
+           th:href="@{/admin/project-analysis}">
+            📈 제품 분석
         </a>
         <form th:action="@{/logout}" method="post" style="display: inline;">
             <button type="submit"
                     class="bg-white/20 border border-white/30 text-white px-[16px] py-[8px] rounded-[4px] cursor-pointer
-                    text [14px] transition-all duration-300 text-[14px]">
+                    text-[14px] transition-all duration-300">
                 로그아웃
             </button>
         </form>
@@ -82,6 +87,18 @@
                     불량 유형별 이미지 업로드 및 관리 (다중/ZIP 지원)
                 </div>
             </div>
+        </a>
+    </div>
+    <h2 class="text-[20px] font-semibold text-[#333] mt-[30px] mb-[15px] pb-[10px] border-b-[2px] border-[#667eea]">
+        📈 분석
+    </h2>
+    <div class="grid grid-cols-[repeat(auto-fit,_minmax(300px,_1fr))] gap-5 mt-[30px]">
+        <a class="bg-white p-[30px] rounded-[10px] shadow-[0_2px_8px_rgba(0,0,0,0.1)] cursor-pointer transition-all duration-300 block
+                    hover:shadow-[0_5px_20px_rgba(0,0,0,0.15)] hover:translate-y-[-5px]"
+           th:href="@{/admin/project-analysis}">
+            <div class="text-[48px] mb-[15px]">📊</div>
+            <div class="text-[20px] font-semibold text-[#333] mb-[10px]">제품 분석</div>
+            <div class="text-[14px] text-[#666] leading-[1.6]">제품별 불량 검출 성능 분석 및 통계</div>
         </a>
     </div>
     <h2 class="text-[20px] font-semibold text-[#333] mt-[30px] mb-[15px] pb-[10px] border-b-[2px] border-[#667eea]">

@@ -19,14 +19,19 @@
     </div>
     <nav class="flex items-center gap-[15px]">
         <a class="bg-white/20 border border-white/30 text-white px-[16px] py-[8px] rounded-[4px] cursor-pointer
-                    text [14px] transition-all duration-300 text-[14px]"
+                    text-[14px] transition-all duration-300"
+           th:href="@{/admin/project-analysis}">
+            📈 제품 분석
+        </a>
+        <a class="bg-white/20 border border-white/30 text-white px-[16px] py-[8px] rounded-[4px] cursor-pointer
+                    text-[14px] transition-all duration-300"
            th:href="@{/admin}">
             ⚙️ 관리자
         </a>
         <form th:action="@{/logout}" method="post" style="display: inline;">
             <button type="submit"
                     class="bg-white/20 border border-white/30 text-white px-[16px] py-[8px] rounded-[4px] cursor-pointer
-                    text [14px] transition-all duration-300 text-[14px]">
+                    text-[14px] transition-all duration-300">
                 로그아웃
             </button>
         </form>
@@ -145,7 +150,9 @@
                 <td class="p-3 border-b-[1px] border-b-[#f0f0f0] text-[#666] text-[14px]"
                     th:text="*{product.searchCount}">0
                 </td>
-                <td class="p-3 border-b-[1px] border-b-[#f0f0f0] text-[#666] text-[14px]">- (준비중)</td>
+                <td class="p-3 border-b-[1px] border-b-[#f0f0f0] text-[14px]"
+                    th:classappend="${product.detectionRate != '-' ? 'text-[#e53935] font-medium' : 'text-[#666]'}"
+                    th:text="*{product.detectionRate}">-</td>
             </tr>
             </tbody>
         </table>
